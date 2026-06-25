@@ -46,6 +46,7 @@ export function loadInstructions(
 ): void {
   state.instructions = instructions
   state.currentIndex = 0
+  state.running = false
   state.halted = false
   state.exitCode = null
   state.output = []
