@@ -84,7 +84,7 @@ const AstNode = defineComponent({
             gap: '8px',
             cursor: hasChildren ? 'pointer' : 'default',
           },
-          onClick: hasChildren ? () => { collapsed.value = !collapsed.value } : undefined,
+          onClick: hasChildren ? (e) => { e.stopPropagation(); collapsed.value = !collapsed.value } : undefined,
         }, [
           hasChildren
             ? h('span', { style: { color: '#ffd43b', fontSize: '10px', width: '12px', flexShrink: 0 } }, collapsed.value ? '▶' : '▼')

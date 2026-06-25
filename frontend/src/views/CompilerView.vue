@@ -1,20 +1,5 @@
 <template>
   <div class="compiler-view">
-    <!-- 电路纹路水印（工作区缩小版） -->
-    <div style="position:fixed;bottom:12px;right:16px;z-index:0;pointer-events:none;user-select:none;">
-      <svg width="120" height="60" viewBox="0 0 120 60" style="position:absolute;bottom:-5px;right:-10px;">
-        <path d="M 0 50 L 30 50 L 40 40 L 80 40" stroke="#ff6b8a" stroke-width="1" fill="none" opacity="0.2"/>
-        <circle cx="30" cy="50" r="2" fill="#ff6b8a" opacity="0.2"/>
-      </svg>
-      <div class="circuit-text circuit-text-coral" style="font-size:36px;opacity:0.25;">LYJ</div>
-    </div>
-    <div style="position:fixed;top:12px;right:16px;z-index:0;pointer-events:none;user-select:none;">
-      <svg width="120" height="60" viewBox="0 0 120 60" style="position:absolute;top:-5px;right:-10px;">
-        <path d="M 120 10 L 90 10 L 80 20 L 40 20" stroke="#4da6ff" stroke-width="1" fill="none" opacity="0.2"/>
-        <circle cx="90" cy="10" r="2" fill="#4da6ff" opacity="0.2"/>
-      </svg>
-      <div class="circuit-text circuit-text-electric" style="font-size:36px;opacity:0.25;">WYQ</div>
-    </div>
 
     <!-- 顶部工具栏 -->
     <header class="h-12 flex items-center px-4 gap-3 relative z-10"
@@ -28,6 +13,17 @@
       </router-link>
       <span class="text-xs font-mono" style="color:rgba(255,255,255,0.15);">/</span>
       <span class="font-outfit text-sm" style="color:rgba(255,255,255,0.35);">编译器工作区</span>
+
+      <span class="text-xs font-mono mx-1" style="color:rgba(255,255,255,0.08);">|</span>
+      <div class="flex items-center gap-1">
+        <button
+          v-for="ex in examples"
+          :key="ex.name"
+          class="px-2.5 py-1 text-xs rounded-full font-outfit transition-all duration-200 hover:-translate-y-px active:scale-[0.97]"
+          style="background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.45);border:1px solid rgba(255,255,255,0.06);"
+          @click="loadExample(ex)"
+        >{{ ex.name }}</button>
+      </div>
 
       <div class="ml-auto flex items-center gap-2">
         <span v-if="compileTime" class="text-xs font-mono mr-1" style="color:rgba(255,255,255,0.3);">
@@ -56,7 +52,23 @@
     <!-- 主工作区 -->
     <div class="flex relative z-10" style="height: calc(100vh - 48px);">
       <!-- 左侧：Monaco Editor -->
-      <div class="w-[60%]" style="border-right:1px solid rgba(255,255,255,0.06);">
+      <div class="w-[60%] relative" style="border-right:1px solid rgba(255,255,255,0.06);">
+        <!-- LYJ 水印（右上角） -->
+        <div style="position:absolute;top:12px;right:16px;z-index:1;pointer-events:none;user-select:none;">
+          <svg width="140" height="70" viewBox="0 0 140 70" style="position:absolute;top:-5px;right:-10px;">
+            <path d="M 0 58 L 35 58 L 46 46 L 94 46" stroke="#ff6b8a" stroke-width="1" fill="none" opacity="0.18"/>
+            <circle cx="35" cy="58" r="2.5" fill="#ff6b8a" opacity="0.18"/>
+          </svg>
+          <div class="circuit-text circuit-text-coral" style="font-size:48px;opacity:0.18;">LYJ</div>
+        </div>
+        <!-- WYQ 水印（左下角） -->
+        <div style="position:absolute;bottom:12px;left:16px;z-index:1;pointer-events:none;user-select:none;">
+          <svg width="140" height="70" viewBox="0 0 140 70" style="position:absolute;bottom:-5px;left:-10px;">
+            <path d="M 140 12 L 105 12 L 94 23 L 46 23" stroke="#4da6ff" stroke-width="1" fill="none" opacity="0.18"/>
+            <circle cx="105" cy="12" r="2.5" fill="#4da6ff" opacity="0.18"/>
+          </svg>
+          <div class="circuit-text circuit-text-electric" style="font-size:48px;opacity:0.18;">WYQ</div>
+        </div>
         <MonacoEditor v-model="sourceCode" />
       </div>
 
@@ -110,6 +122,83 @@ int main() {
     return add(x, y);
 }
 `)
+
+const examples = [
+  {
+    name: '函数',
+    code: `// 函数定义与调用
+int add(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    int x;
+    int y;
+    x = 10;
+    y = 20;
+    return add(x, y);
+}
+`,
+  },
+  {
+    name: '分支',
+    code: `// if-else 条件分支
+int main() {
+    int score;
+    score = 85;
+    if (score >= 60) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+`,
+  },
+  {
+    name: '循环',
+    code: `// while 循环求和
+int main() {
+    int i;
+    int sum;
+    i = 1;
+    sum = 0;
+    while (i <= 10) {
+        sum = sum + i;
+        i = i + 1;
+    }
+    return sum;
+}
+`,
+  },
+  {
+    name: '综合',
+    code: `// 综合示例：变量、分支、循环、函数
+int max(int a, int b) {
+    if (a > b) {
+        return a;
+    } else {
+        return b;
+    }
+}
+
+int main() {
+    int n;
+    int result;
+    n = 7;
+    result = 1;
+    while (n > 0) {
+        result = result * n;
+        n = n - 1;
+    }
+    return max(result, 100);
+}
+`,
+  },
+]
+
+const loadExample = (ex) => {
+  sourceCode.value = ex.code
+}
 
 const compiling = ref(false)
 const compileTime = ref(null)
