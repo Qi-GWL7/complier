@@ -76,7 +76,7 @@
 
         <StepCard title="代码生成" color="mint" :status="stepStatuses[3]" :error-message="stepErrors[3]"
                   :show-copy-btn="stepStatuses[3] === 'done'" @copy="copyAssembly">
-          <AssemblyView v-if="assemblyData" :code="assemblyData" />
+          <EmulatorPanel v-if="assemblyData" :assembly-code="assemblyData" @copy="copyAssembly" />
         </StepCard>
 
         <div class="h-4"></div>
@@ -92,7 +92,7 @@ import StepCard from '@/components/StepCard.vue'
 import TokenStream from '@/components/TokenStream.vue'
 import AstTree from '@/components/AstTree.vue'
 import SymbolTableView from '@/components/SymbolTableView.vue'
-import AssemblyView from '@/components/AssemblyView.vue'
+import EmulatorPanel from '@/components/EmulatorPanel.vue'
 import { ElMessage } from 'element-plus'
 
 const sourceCode = ref(`// 薯言薯语 — PotatoCC 编译器
