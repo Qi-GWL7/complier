@@ -58,7 +58,7 @@
 
           <!-- CTA 按钮 -->
           <router-link
-            to="/compile"
+            to="/compiler"
             class="inline-block px-10 py-4 bg-coral text-white font-outfit font-medium text-lg rounded-full
                    hover:-translate-y-[1px] active:scale-[0.98]
                    transition-all duration-200
