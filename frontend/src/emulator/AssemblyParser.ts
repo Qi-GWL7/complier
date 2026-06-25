@@ -86,6 +86,7 @@ function parseLine(line: string): Instruction | null {
     index: 0,
     opcode,
     operands,
+    raw: line, // parseAssembly 会覆盖为原始行
   }
 }
 
@@ -115,9 +116,12 @@ function parseOperand(s: string): Operand | null {
 
   // 立即数：$42 或 $-4
   if (s.startsWith('$')) {
+    const numStr = s.substring(1)
+    // 仅接受十进制整数或十六进制数
+    if (!/^-?\d+$/.test(numStr) && !/^0x[0-9a-fA-F]+$/.test(numStr)) return null
     return {
       kind: 'immediate',
-      immediate: parseNumber(s.substring(1)),
+      immediate: parseNumber(numStr),
     }
   }
 
