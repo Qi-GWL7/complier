@@ -125,7 +125,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onUnmounted, watch } from 'vue'
-import type { RegisterName, FlagName, EmulatorState } from '@/emulator/types'
+import type { RegisterName, FlagName, EmulatorState, Operand, Instruction } from '@/emulator/types'
 import { createInitialState, loadInstructions, step } from '@/emulator/X86Emulator'
 import { parseAssembly } from '@/emulator/AssemblyParser'
 
@@ -156,12 +156,7 @@ watch(() => props.assemblyCode, (newVal) => {
   }
 })
 
-function doReset(): void {
-  stopAuto()
-  const prevRegs = new Map(state.registers)
-  const instructions = parseAssembly(props.assemblyCode)
-  loadInstructions(state, instructions)
-  // 追踪变化的寄存器
+function trackRegisterChanges(prevRegs: Map<RegisterName, number>): void {
   const changed = new Set<RegisterName>()
   for (const reg of registerList) {
     if (state.registers.get(reg) !== prevRegs.get(reg)) {
@@ -169,10 +164,22 @@ function doReset(): void {
     }
   }
   changedRegs.value = changed
-  // 闪烁后清除
   if (changed.size > 0) {
     setTimeout(() => { changedRegs.value = new Set() }, 300)
   }
+}
+
+function doReset(): void {
+  stopAuto()
+  const prevRegs = new Map(state.registers)
+  try {
+    const instructions = parseAssembly(props.assemblyCode)
+    loadInstructions(state, instructions)
+  } catch (e) {
+    state.output.push(`[错误] ${String(e)}`)
+    return
+  }
+  trackRegisterChanges(prevRegs)
 }
 
 function doStep(): void {
@@ -182,17 +189,15 @@ function doStep(): void {
 
 function stepOnce(): void {
   const prevRegs = new Map(state.registers)
-  const continued = step(state)
-  const changed = new Set<RegisterName>()
-  for (const reg of registerList) {
-    if (state.registers.get(reg) !== prevRegs.get(reg)) {
-      changed.add(reg)
-    }
+  let continued = false
+  try {
+    continued = step(state)
+  } catch (e) {
+    stopAuto()
+    state.output.push(`[错误] ${String(e)}`)
+    return
   }
-  changedRegs.value = changed
-  if (changed.size > 0) {
-    setTimeout(() => { changedRegs.value = new Set() }, 300)
-  }
+  trackRegisterChanges(prevRegs)
   if (!continued && autoTimer) {
     stopAuto()
   }
@@ -232,7 +237,7 @@ function formatOperands(inst: { operands: { kind: string; register?: string; imm
       case 'immediate': return `$${op.immediate}`
       case 'memory': return `(%${op.baseRegister})`
       case 'memory_disp': return `${op.displacement}(%${op.baseRegister})`
-      case 'memory_index': return `${op.displacement ?? ''}(%${op.baseRegister},%${op.indexRegister},${op.scale})`
+      case 'memory_index': return `${op.displacement ? op.displacement : ''}(%${op.baseRegister},%${op.indexRegister},${op.scale})`
       case 'label': return op.labelRef!
       default: return ''
     }
