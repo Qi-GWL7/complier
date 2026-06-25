@@ -68,6 +68,8 @@ function parseLine(line: string): Instruction | null {
   // 分割操作码和操作数
   const parts = line.split(/\s+/)
   const opcode = parts[0].toLowerCase()
+  // 操作码必须是合法的指令助记符（字母开头，仅含字母数字下划线）
+  if (!/^[a-z]\w*$/.test(opcode)) return null
   const operandsStr = parts.slice(1).join('').replace(/,\s*/g, ',')
 
   const operands: Operand[] = []
@@ -84,7 +86,6 @@ function parseLine(line: string): Instruction | null {
     index: 0,
     opcode,
     operands,
-    raw: line,
   }
 }
 
@@ -129,7 +130,8 @@ function parseOperand(s: string): Operand | null {
   }
 
   // 内存寻址：(...) 或 disp(...)
-  const memMatch = s.match(/^(-?\d+)?\((%\w+)(?:,\s*(%\w+),\s*(\d+))?\)$/)
+  // 支持: (%eax), -4(%ebp), (%eax,%ebx,4), (%eax,%ebx)
+  const memMatch = s.match(/^(-?\d+)?\((%\w+)(?:,\s*(%\w+)(?:,\s*(\d+))?)?\)$/)
   if (memMatch) {
     const displacement = memMatch[1] ? parseNumber(memMatch[1]) : 0
     const baseReg = memMatch[2].substring(1).toLowerCase()
@@ -140,12 +142,24 @@ function parseOperand(s: string): Operand | null {
     if (indexReg && !isRegister(indexReg)) return null
 
     if (indexReg && scale) {
+      // 验证比例因子（x86 只允许 1,2,4,8）
+      if (![1, 2, 4, 8].includes(scale)) return null
       return {
         kind: 'memory_index',
         displacement,
         baseRegister: baseReg,
         indexRegister: indexReg,
         scale,
+      }
+    }
+    if (indexReg) {
+      // 有变址寄存器但无显式比例因子，默认为 1
+      return {
+        kind: 'memory_index',
+        displacement,
+        baseRegister: baseReg,
+        indexRegister: indexReg,
+        scale: 1,
       }
     }
     if (displacement !== 0) {
@@ -183,5 +197,6 @@ function parseNumber(s: string): number {
   if (s.startsWith('0x') || s.startsWith('0X')) {
     return parseInt(s, 16)
   }
-  return parseInt(s, 10) || 0
+  const val = parseInt(s, 10)
+  return isNaN(val) ? 0 : val
 }

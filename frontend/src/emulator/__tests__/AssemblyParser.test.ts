@@ -87,4 +87,38 @@ describe('AssemblyParser', () => {
     expect(parseAssembly('')).toEqual([])
     expect(parseAssembly('   \n  ')).toEqual([])
   })
+
+  it('parses displacement with indexed addressing', () => {
+    const result = parseAssembly('movl -4(%eax,%ebx,4), %ecx')
+    expect(result[0].operands[0]).toMatchObject({
+      kind: 'memory_index',
+      displacement: -4,
+      baseRegister: 'eax',
+      indexRegister: 'ebx',
+      scale: 4,
+    })
+  })
+
+  it('parses indexed addressing with omitted scale (defaults to 1)', () => {
+    const result = parseAssembly('movl (%eax,%ebx), %ecx')
+    expect(result[0].operands[0]).toMatchObject({
+      kind: 'memory_index',
+      displacement: 0,
+      baseRegister: 'eax',
+      indexRegister: 'ebx',
+      scale: 1,
+    })
+  })
+
+  it('parses no-operand instructions like ret and nop', () => {
+    const result = parseAssembly('ret')
+    expect(result).toHaveLength(1)
+    expect(result[0].opcode).toBe('ret')
+    expect(result[0].operands).toEqual([])
+  })
+
+  it('returns empty for garbage input', () => {
+    expect(parseAssembly('!@#$%')).toEqual([])
+    expect(parseAssembly('%garbage')).toEqual([])
+  })
 })
