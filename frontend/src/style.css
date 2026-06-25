@@ -2,62 +2,191 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* ============================================================
+   Neon Playground — 全局样式
+   薯言薯语 (PotatoCC) 编译器前端
+   ============================================================ */
+
+/* ---- Element Plus 主题：糖果风暴四色映射 ---- */
+:root {
+  --el-color-primary: #ff6b8a;
+  --el-color-primary-light-3: #ff8da3;
+  --el-color-primary-light-5: #ffaebd;
+  --el-color-primary-light-7: #ffced6;
+  --el-color-primary-light-8: #ffdee3;
+  --el-color-primary-light-9: #ffeef1;
+  --el-color-primary-dark-2: #e65b76;
+
+  --el-color-success: #4da6ff;
+  --el-color-success-light-3: #73baff;
+  --el-color-success-light-5: #99ceff;
+  --el-color-success-light-7: #bfe1ff;
+  --el-color-success-light-8: #d2ebff;
+  --el-color-success-light-9: #e6f4ff;
+  --el-color-success-dark-2: #3b8fe6;
+
+  --el-color-warning: #ffd43b;
+  --el-color-warning-light-3: #ffe066;
+  --el-color-warning-light-5: #ffe88c;
+  --el-color-warning-light-7: #fff0b3;
+  --el-color-warning-light-8: #fff4c5;
+  --el-color-warning-light-9: #fff8d8;
+  --el-color-warning-dark-2: #e6bd2e;
+
+  --el-color-danger: #3dd6a8;
+  --el-color-danger-light-3: #67dfbd;
+  --el-color-danger-light-5: #91e8d1;
+  --el-color-danger-light-7: #baf1e4;
+  --el-color-danger-light-8: #cff5ec;
+  --el-color-danger-light-9: #e3faf5;
+  --el-color-danger-dark-2: #30bc92;
+
+  --el-font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  --el-font-size-base: 16px;
+  --el-border-radius-base: 12px;
+
+  /* Neon Playground 变量 */
+  --neon-bg: #0d0d1a;
+  --neon-card: #1a1a2e;
+  --neon-border: rgba(255, 255, 255, 0.06);
+  --neon-text: #e0e0e0;
+  --neon-muted: #999;
+  --neon-dim: #666;
+
+  --coral: #ff6b8a;
+  --electric: #4da6ff;
+  --lemon: #ffd43b;
+  --mint: #3dd6a8;
 }
 
-html, body, #app {
+/* ---- 全局重置 ---- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
   height: 100%;
   overflow: hidden;
 }
 
 body {
-  font-family: 'Outfit', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  background-color: var(--neon-bg);
+  color: var(--neon-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #0d0d1a;
-  color: #e0e0e0;
 }
 
-/* 电路风格水印文字 */
+#app {
+  height: 100%;
+  position: relative;
+  z-index: 10;
+}
+
+/* ---- 网格背景（通过 body 类激活） ---- */
+.neon-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---- 霓虹发光效果 ---- */
+.neon-glow-coral {
+  text-shadow: 0 0 10px rgba(255, 107, 138, 0.5);
+}
+.neon-glow-electric {
+  text-shadow: 0 0 10px rgba(77, 166, 255, 0.5);
+}
+.neon-glow-lemon {
+  text-shadow: 0 0 10px rgba(255, 212, 59, 0.5);
+}
+.neon-glow-mint {
+  text-shadow: 0 0 10px rgba(61, 214, 168, 0.5);
+}
+
+.neon-dot-coral {
+  box-shadow: 0 0 8px #ff6b8a, 0 0 16px rgba(255, 107, 138, 0.5);
+}
+.neon-dot-electric {
+  box-shadow: 0 0 8px #4da6ff, 0 0 16px rgba(77, 166, 255, 0.5);
+}
+.neon-dot-lemon {
+  box-shadow: 0 0 8px #ffd43b, 0 0 16px rgba(255, 212, 59, 0.5);
+}
+.neon-dot-mint {
+  box-shadow: 0 0 8px #3dd6a8, 0 0 16px rgba(61, 214, 168, 0.5);
+}
+
+/* ---- 电路纹路水印 ---- */
+.circuit-lyj {
+  position: fixed;
+  left: 3%;
+  bottom: 5%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.circuit-wyq {
+  position: fixed;
+  right: 3%;
+  top: 5%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
 .circuit-text {
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 200;
+  color: transparent;
+  line-height: 1;
   letter-spacing: 0.15em;
-  -webkit-text-stroke: 1px currentColor;
-  -webkit-text-fill-color: transparent;
 }
 
 .circuit-text-coral {
-  color: #ff6b8a;
+  -webkit-text-stroke: 1.5px #ff6b8a;
+  filter: drop-shadow(0 0 12px rgba(255, 107, 138, 0.4));
 }
 
 .circuit-text-electric {
-  color: #4da6ff;
+  -webkit-text-stroke: 1.5px #4da6ff;
+  filter: drop-shadow(0 0 12px rgba(77, 166, 255, 0.4));
 }
 
-/* 滚动条 */
-::-webkit-scrollbar {
-  width: 6px;
+.circuit-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  margin-top: 4px;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* ---- 代码字体 ---- */
+code, pre, .mono {
+  font-family: 'JetBrains Mono', monospace;
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
+/* ---- 页面过渡动画 ---- */
+.page-enter-active {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(30px);
 }
 
-/* Monaco editor overrides */
-.monaco-editor {
-  position: absolute !important;
-  inset: 0;
+/* ---- Element Plus 暗色覆盖 ---- */
+.el-message-box {
+  --el-messagebox-title-color: var(--neon-text);
+  background: var(--neon-card);
+  border-color: var(--neon-border);
+}
+
+.el-message {
+  --el-message-bg-color: var(--neon-card);
+  border-color: var(--neon-border);
 }

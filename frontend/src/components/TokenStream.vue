@@ -1,72 +1,71 @@
 <template>
   <div class="token-stream">
-    <div v-if="tokens && tokens.length > 0" class="token-list">
-      <div
-        v-for="(tok, i) in tokens"
+    <div class="flex flex-wrap gap-1.5 mb-3">
+      <span
+        v-for="(token, i) in tokens"
         :key="i"
-        class="token-item"
-        :class="`token-${tok.type || 'unknown'}`"
-      >
-        <span class="token-value">{{ tok.value }}</span>
-        <span class="token-type">{{ tok.type }}</span>
-      </div>
+        class="token-pill"
+        :style="pillStyle(token)"
+      >{{ token.lexeme || token.type }}</span>
     </div>
-    <div v-else class="token-empty">无词法单元</div>
+    <div class="flex flex-wrap gap-3 token-legend">
+      <span v-for="item in legend" :key="item.label" class="flex items-center gap-1">
+        <span class="inline-block w-2 h-2 rounded-full" :style="{ background: item.color }"></span>
+        <span>{{ item.label }}</span>
+      </span>
+    </div>
   </div>
 </template>
 
 <script setup>
-defineProps({
+const props = defineProps({
   tokens: { type: Array, default: () => [] },
 })
+
+const typeColors = {
+  KEYWORD: { bg: '#ff6b8a', text: '#fff' },
+  IDENTIFIER: { bg: 'rgba(255,107,138,0.13)', text: '#ff6b8a', border: '1px solid rgba(255,107,138,0.26)' },
+  NUMBER: { bg: '#ffd43b', text: '#333' },
+  OPERATOR: { bg: '#333', text: '#fff' },
+  DELIMITER: { bg: '#333', text: '#fff' },
+  EOF: { bg: 'rgba(255,255,255,0.06)', text: '#666' },
+}
+
+const legend = [
+  { label: '关键字', color: '#ff6b8a' },
+  { label: '标识符', color: '#ff6b8a', border: true },
+  { label: '数字', color: '#ffd43b' },
+  { label: '运算符', color: '#555' },
+]
+
+function pillStyle(token) {
+  const t = (token.type || '').toUpperCase()
+  const c = typeColors[t] || typeColors.OPERATOR
+  const s = {
+    background: c.bg,
+    color: c.text,
+    padding: '2px 8px',
+    borderRadius: '12px',
+    fontFamily: "'JetBrains Mono', monospace",
+    fontSize: '11px',
+    lineHeight: '1.4',
+  }
+  if (c.border) s.border = c.border
+  return s
+}
 </script>
 
 <style scoped>
-.token-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.token-stream {
+  padding: 4px 0;
 }
-
-.token-item {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  transition: all 0.2s;
+.token-pill {
+  display: inline-block;
+  white-space: nowrap;
 }
-
-.token-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.token-value {
-  color: #e0e0e0;
-  font-weight: 500;
-}
-
-.token-type {
-  font-size: 9px;
-  color: rgba(255, 255, 255, 0.25);
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-
-.token-keyword .token-value { color: #ff6b8a; }
-.token-identifier .token-value { color: #e0e0e0; }
-.token-number .token-value { color: #f5d76e; }
-.token-operator .token-value { color: #4da6ff; }
-.token-string .token-value { color: #2ecc71; }
-
-.token-empty {
-  color: rgba(255, 255, 255, 0.15);
-  font-size: 12px;
-  padding: 8px 0;
+.token-legend {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px;
+  color: #666;
 }
 </style>
