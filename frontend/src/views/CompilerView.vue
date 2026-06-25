@@ -42,7 +42,7 @@
       <!-- 左侧：Monaco Editor -->
       <div class="w-[60%]" style="border-right:1px solid rgba(255,255,255,0.06); position:relative; background: linear-gradient(90deg, rgba(255,107,138,0.06) 0%, rgba(13,13,26,0) 45%, rgba(77,166,255,0.06) 55%, rgba(77,166,255,0.08) 100%);">
         <!-- LYJ 水印 — 编辑器左下 -->
-        <div style="position:absolute;bottom:8px;left:12px;z-index:0;pointer-events:none;user-select:none;">
+        <div style="position:absolute;bottom:8px;left:12px;z-index:5;pointer-events:none;user-select:none;">
           <svg width="80" height="40" viewBox="0 0 80 40" style="position:absolute;bottom:-3px;left:-6px;">
             <path d="M 0 30 L 18 30 L 24 24 L 50 24" stroke="#ff6b8a" stroke-width="1" fill="none" opacity="0.12"/>
             <circle cx="18" cy="30" r="1.5" fill="#ff6b8a" opacity="0.12"/>
@@ -50,7 +50,7 @@
           <div class="circuit-text circuit-text-coral" style="font-size:18px;opacity:0.14;">LYJ</div>
         </div>
         <!-- WYQ 水印 — 编辑器右上 -->
-        <div style="position:absolute;top:8px;right:12px;z-index:0;pointer-events:none;user-select:none;">
+        <div style="position:absolute;top:8px;right:12px;z-index:5;pointer-events:none;user-select:none;">
           <svg width="80" height="40" viewBox="0 0 80 40" style="position:absolute;top:-3px;right:-6px;">
             <path d="M 80 6 L 54 6 L 48 12 L 20 12" stroke="#4da6ff" stroke-width="1" fill="none" opacity="0.12"/>
             <circle cx="54" cy="6" r="1.5" fill="#4da6ff" opacity="0.12"/>
@@ -76,7 +76,7 @@
 
         <StepCard title="代码生成" color="mint" :status="stepStatuses[3]" :error-message="stepErrors[3]"
                   :show-copy-btn="stepStatuses[3] === 'done'" @copy="copyAssembly">
-          <EmulatorPanel v-if="assemblyData" :assembly-code="assemblyData" @copy="copyAssembly" />
+          <AssemblyView v-if="assemblyData" :code="assemblyData" />
         </StepCard>
 
         <div class="h-4"></div>
@@ -92,7 +92,7 @@ import StepCard from '@/components/StepCard.vue'
 import TokenStream from '@/components/TokenStream.vue'
 import AstTree from '@/components/AstTree.vue'
 import SymbolTableView from '@/components/SymbolTableView.vue'
-import EmulatorPanel from '@/components/EmulatorPanel.vue'
+import AssemblyView from '@/components/AssemblyView.vue'
 import { ElMessage } from 'element-plus'
 
 const sourceCode = ref(`// 薯言薯语 — PotatoCC 编译器
