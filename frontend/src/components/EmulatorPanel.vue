@@ -177,6 +177,10 @@ function doReset(): void {
 
 function doStep(): void {
   stopAuto()
+  stepOnce()
+}
+
+function stepOnce(): void {
   const prevRegs = new Map(state.registers)
   const continued = step(state)
   const changed = new Set<RegisterName>()
@@ -209,7 +213,7 @@ function toggleAutoRun(): void {
       stopAuto()
       return
     }
-    doStep()
+    stepOnce()
   }, ms)
 }
 
