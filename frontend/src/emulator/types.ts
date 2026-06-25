@@ -44,7 +44,7 @@ export type OperandKind =
   | 'memory_index'     // (%eax,%ebx,4)
   | 'label'            // loop, main
 
-/** x86 32 位通用寄存器名 */
+/** x86 32 位寄存器名 */
 export type RegisterName =
   | 'eax' | 'ebx' | 'ecx' | 'edx'
   | 'esi' | 'edi' | 'esp' | 'ebp'
