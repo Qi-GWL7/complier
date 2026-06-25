@@ -13,6 +13,23 @@
       <span class="text-xs font-mono" style="color:rgba(255,255,255,0.15);">/</span>
       <span class="font-outfit text-sm" style="color:rgba(255,255,255,0.35);">编译器工作区</span>
 
+      <select
+        class="text-xs font-mono rounded-md px-2.5 py-1 cursor-pointer border-0 outline-none appearance-none
+               transition-all duration-200 hover:bg-white/10"
+        style="background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);"
+        @change="loadExample($event.target.value)"
+      >
+        <option value="" selected>📂 载入示例 ▾</option>
+        <option
+          v-for="(ex, i) in examples"
+          :key="i"
+          :value="i"
+          style="background:#1a1a2e;color:#e0e0e0;"
+        >
+          {{ ex.name }} — {{ ex.description }}
+        </option>
+      </select>
+
       <div class="ml-auto flex items-center gap-2">
         <span v-if="compileTime" class="text-xs font-mono mr-1" style="color:rgba(255,255,255,0.3);">
           {{ compileTime }}ms
@@ -43,19 +60,19 @@
       <div class="w-[60%]" style="border-right:1px solid rgba(255,255,255,0.06); position:relative; background: linear-gradient(90deg, rgba(255,107,138,0.06) 0%, rgba(13,13,26,0) 45%, rgba(77,166,255,0.06) 55%, rgba(77,166,255,0.08) 100%);">
         <!-- LYJ 水印 — 编辑器左下 -->
         <div style="position:absolute;bottom:8px;left:12px;z-index:5;pointer-events:none;user-select:none;">
-          <svg width="80" height="40" viewBox="0 0 80 40" style="position:absolute;bottom:-3px;left:-6px;">
+          <svg width="120" height="60" viewBox="0 0 80 40" style="position:absolute;bottom:-5px;left:-9px;">
             <path d="M 0 30 L 18 30 L 24 24 L 50 24" stroke="#ff6b8a" stroke-width="1" fill="none" opacity="0.12"/>
             <circle cx="18" cy="30" r="1.5" fill="#ff6b8a" opacity="0.12"/>
           </svg>
-          <div class="circuit-text circuit-text-coral" style="font-size:18px;opacity:0.14;">LYJ</div>
+          <div class="circuit-text circuit-text-coral" style="font-size:32px;opacity:0.14;">LYJ</div>
         </div>
         <!-- WYQ 水印 — 编辑器右上 -->
         <div style="position:absolute;top:8px;right:12px;z-index:5;pointer-events:none;user-select:none;">
-          <svg width="80" height="40" viewBox="0 0 80 40" style="position:absolute;top:-3px;right:-6px;">
+          <svg width="120" height="60" viewBox="0 0 80 40" style="position:absolute;top:-5px;right:-9px;">
             <path d="M 80 6 L 54 6 L 48 12 L 20 12" stroke="#4da6ff" stroke-width="1" fill="none" opacity="0.12"/>
             <circle cx="54" cy="6" r="1.5" fill="#4da6ff" opacity="0.12"/>
           </svg>
-          <div class="circuit-text circuit-text-electric" style="font-size:18px;opacity:0.14;">WYQ</div>
+          <div class="circuit-text circuit-text-electric" style="font-size:32px;opacity:0.14;">WYQ</div>
         </div>
         <MonacoEditor v-model="sourceCode" />
       </div>
@@ -94,6 +111,7 @@ import AstTree from '@/components/AstTree.vue'
 import SymbolTableView from '@/components/SymbolTableView.vue'
 import AssemblyView from '@/components/AssemblyView.vue'
 import { ElMessage } from 'element-plus'
+import { examples } from '@/examples'
 
 const sourceCode = ref(`// 薯言薯语 — PotatoCC 编译器
 // 请输入 C 子集代码，点击「编译」查看各阶段结果
@@ -216,6 +234,14 @@ const copyAssembly = async () => {
     ElMessage.success('汇编代码已复制到剪贴板')
   } catch {
     ElMessage.warning('复制失败，请手动复制')
+  }
+}
+
+const loadExample = (value) => {
+  if (value === '') return
+  const idx = parseInt(value, 10)
+  if (idx >= 0 && idx < examples.length) {
+    sourceCode.value = examples[idx].code
   }
 }
 
