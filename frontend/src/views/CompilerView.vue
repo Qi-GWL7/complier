@@ -83,7 +83,24 @@
         </StepCard>
 
         <StepCard title="语义分析" color="lemon" :status="stepStatuses[2]" :error-message="stepErrors[2]">
-          <SymbolTableView v-if="symbolData" :symbols="symbolData" />
+          <div class="flex gap-1 mb-3">
+            <button
+              @click.stop="semanticTab = 'symbols'"
+              class="px-3 py-1 text-xs rounded-full font-outfit transition-all duration-200"
+              :style="semanticTab === 'symbols'
+                ? 'background:rgba(255,212,59,0.15);color:#ffd43b;border:1px solid rgba(255,212,59,0.3);'
+                : 'background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.35);border:1px solid rgba(255,255,255,0.06);'"
+            >符号表</button>
+            <button
+              @click.stop="semanticTab = 'quadruples'"
+              class="px-3 py-1 text-xs rounded-full font-outfit transition-all duration-200"
+              :style="semanticTab === 'quadruples'
+                ? 'background:rgba(255,212,59,0.15);color:#ffd43b;border:1px solid rgba(255,212,59,0.3);'
+                : 'background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.35);border:1px solid rgba(255,255,255,0.06);'"
+            >四元式</button>
+          </div>
+          <SymbolTableView v-if="semanticTab === 'symbols' && symbolData" :symbols="symbolData" />
+          <QuadrupleTableView v-if="semanticTab === 'quadruples' && quadruplesData" :quadruples="quadruplesData" />
         </StepCard>
 
         <StepCard title="代码生成" color="mint" :status="stepStatuses[3]" :error-message="stepErrors[3]"
@@ -104,6 +121,7 @@ import StepCard from '@/components/StepCard.vue'
 import TokenStream from '@/components/TokenStream.vue'
 import AstTree from '@/components/AstTree.vue'
 import SymbolTableView from '@/components/SymbolTableView.vue'
+import QuadrupleTableView from '@/components/QuadrupleTableView.vue'
 import AssemblyView from '@/components/AssemblyView.vue'
 import { ElMessage } from 'element-plus'
 
@@ -210,7 +228,9 @@ const stepErrors = ref(['', '', '', ''])
 const tokenData = ref(null)
 const astData = ref(null)
 const symbolData = ref(null)
+const quadruplesData = ref(null)
 const assemblyData = ref(null)
+const semanticTab = ref('symbols')
 
 let assemblyRef = ''
 
@@ -228,6 +248,7 @@ const handleCompile = async () => {
   tokenData.value = null
   astData.value = null
   symbolData.value = null
+  quadruplesData.value = null
   assemblyData.value = null
 
   const startTime = performance.now()
@@ -253,6 +274,7 @@ const handleCompile = async () => {
       tokenData.value = data.tokens
       astData.value = data.ast
       symbolData.value = data.symbols
+      quadruplesData.value = data.quadruples || []
       assemblyData.value = data.assembly || ''
       assemblyRef = data.assembly || ''
       stepErrors.value = ['', '', '', '']
